@@ -1,0 +1,355 @@
+<div class="page">
+  <header class="site-header">
+    <button class="brand" type="button" (click)="setTab('lessons')">
+      <span class="logo">E</span>
+      <span class="brand-text">
+        <strong>English Learning Hub</strong>
+        <small>Learn English with Marjan Ahmadi</small>
+      </span>
+    </button>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button type="button" [class.active]="activeTab() === 'lessons'" (click)="setTab('lessons')">
+        Lessons
+      </button>
+      <button type="button" [class.active]="activeTab() === 'flashcards'" (click)="setTab('flashcards')">
+        Flashcards
+      </button>
+      <button type="button" [class.active]="activeTab() === 'quiz'" (click)="setTab('quiz')">
+        Quiz
+      </button>
+      <button type="button" [class.active]="activeTab() === 'faq'" (click)="setTab('faq')">
+        FAQ
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="badge">A1 to C1 English lessons</span>
+        <h1>Learn English step by step, with confidence.</h1>
+        <p>
+          Practice vocabulary, grammar, speaking, and listening with clear lessons,
+          flashcards, and a timed quiz.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" (click)="setTab('lessons')">
+            Start learning
+          </button>
+          <button class="btn btn-light" type="button" (click)="setTab('quiz')">
+            Take the quiz
+          </button>
+        </div>
+      </div>
+
+      <div class="word-card">
+        <span class="word-label">Word of the day</span>
+        <h2>Achieve</h2>
+        <p class="word-meaning">To succeed in reaching a goal.</p>
+        <p class="word-example">“You can achieve fluency with daily practice.”</p>
+        <button class="btn btn-dark" type="button" (click)="speak('Achieve. You can achieve fluency with daily practice.')">
+          🔊 Listen
+        </button>
+      </div>
+    </section>
+
+    <section class="dashboard" aria-label="Your progress">
+      <article class="stat-card">
+        <span>Total lessons</span>
+        <strong>{{ lessons.length }}</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Completed</span>
+        <strong>{{ completedIds().length }}</strong>
+      </article>
+
+      <article class="stat-card">
+        <span>Your progress</span>
+        <strong>{{ progress() }}%</strong>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="progress()"></div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span>Best quiz score</span>
+        <strong>{{ bestScore() }} / {{ questions.length }}</strong>
+      </article>
+    </section>
+
+    <section class="tabs-bar" aria-label="Learning sections">
+      <button type="button" [class.active]="activeTab() === 'lessons'" (click)="setTab('lessons')">
+        📚 Lessons
+      </button>
+      <button type="button" [class.active]="activeTab() === 'flashcards'" (click)="setTab('flashcards')">
+        🃏 Flashcards
+      </button>
+      <button type="button" [class.active]="activeTab() === 'quiz'" (click)="setTab('quiz')">
+        ⏱️ Timed Quiz
+      </button>
+      <button type="button" [class.active]="activeTab() === 'faq'" (click)="setTab('faq')">
+        ❓ FAQ
+      </button>
+    </section>
+
+    @if (activeTab() === 'lessons') {
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Choose your level</span>
+            <h2>English lessons</h2>
+          </div>
+
+          <label class="search-box">
+            <span>Search</span>
+            <input
+              type="search"
+              placeholder="Search lessons..."
+              [value]="searchQuery()"
+              (input)="setSearch($event)"
+            />
+          </label>
+        </div>
+
+        <div class="filters">
+          @for (level of levels; track level) {
+            <button
+              type="button"
+              [class.active]="selectedLevel() === level"
+              (click)="selectLevel(level)"
+            >
+              {{ level }}
+            </button>
+          }
+        </div>
+
+        @if (filteredLessons().length > 0) {
+          <div class="lessons-grid">
+            @for (lesson of filteredLessons(); track lesson.id) {
+              <article class="lesson-card" [class.completed]="isCompleted(lesson.id)">
+                <div class="lesson-top">
+                  <span class="level-badge">{{ lesson.level }}</span>
+                  <span class="duration">{{ lesson.duration }}</span>
+                </div>
+
+                <h3>{{ lesson.title }}</h3>
+                <p class="skill">{{ lesson.skill }}</p>
+                <p>{{ lesson.description }}</p>
+
+                <div class="lesson-actions">
+                  <button class="btn btn-primary" type="button" (click)="openLesson(lesson)">
+                    Open lesson
+                  </button>
+                  <button class="btn btn-outline" type="button" (click)="toggleCompleted(lesson.id)">
+                    {{ isCompleted(lesson.id) ? '✓ Completed' : 'Mark complete' }}
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <h3>No lessons found</h3>
+            <p>Try another level or search word.</p>
+            <button class="btn btn-primary" type="button" (click)="clearFilters()">
+              Show all lessons
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'flashcards') {
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Vocabulary practice</span>
+            <h2>Flashcards</h2>
+          </div>
+          <span class="counter">{{ flashcardIndex() + 1 }} / {{ flashcards.length }}</span>
+        </div>
+
+        <div class="progress-track large">
+          <div
+            class="progress-fill"
+            [style.width.%]="(flashcardIndex() + 1) / flashcards.length * 100"
+          ></div>
+        </div>
+
+        <button
+          class="flashcard"
+          type="button"
+          [class.flipped]="isFlipped()"
+          (click)="flipCard()"
+          aria-label="Flip flashcard"
+        >
+          @if (!isFlipped()) {
+            <span class="flashcard-label">Word</span>
+            <strong>{{ currentFlashcard().word }}</strong>
+            <small>Click the card to see the meaning</small>
+          } @else {
+            <span class="flashcard-label">Meaning</span>
+            <strong>{{ currentFlashcard().meaning }}</strong>
+            <small>{{ currentFlashcard().example }}</small>
+          }
+        </button>
+
+        <div class="flashcard-actions">
+          <button class="btn btn-outline" type="button" (click)="previousCard()">
+            ← Previous
+          </button>
+          <button class="btn btn-dark" type="button" (click)="speak(currentFlashcard().word)">
+            🔊 Listen
+          </button>
+          <button class="btn btn-primary" type="button" (click)="nextCard()">
+            Next →
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (activeTab() === 'quiz') {
+      <section class="panel quiz-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Test yourself</span>
+            <h2>Timed English quiz</h2>
+          </div>
+
+          @if (quizStarted() && !quizFinished()) {
+            <span class="timer" [class.danger]="timeLeft() <= 10">
+              ⏱️ {{ timeLeft() }}s
+            </span>
+          }
+        </div>
+
+        @if (!quizStarted() && !quizFinished()) {
+          <div class="quiz-intro">
+            <h3>Ready to begin?</h3>
+            <p>
+              Answer {{ questions.length }} questions. You have 60 seconds.
+              Your best score is saved on this device.
+            </p>
+            <button class="btn btn-primary" type="button" (click)="startQuiz()">
+              Start quiz
+            </button>
+          </div>
+        }
+
+        @if (quizStarted() && !quizFinished()) {
+          @if (currentQuestion(); as question) {
+            <div class="quiz-meta">
+              <span>Question {{ questionIndex() + 1 }} of {{ questions.length }}</span>
+              <span>Score: {{ score() }}</span>
+            </div>
+
+            <div class="progress-track large">
+              <div
+                class="progress-fill"
+                [style.width.%]="(questionIndex() + 1) / questions.length * 100"
+              ></div>
+            </div>
+
+            <h3 class="question">{{ question.text }}</h3>
+
+            <div class="options">
+              @for (option of question.options; track $index; let i = $index) {
+                <button
+                  type="button"
+                  [disabled]="selectedAnswer() !== null"
+                  [class.correct]="selectedAnswer() !== null && i === question.correctIndex"
+                  [class.wrong]="selectedAnswer() === i && i !== question.correctIndex"
+                  (click)="answerQuestion(i)"
+                >
+                  <span>{{ i + 1 }}</span>
+                  {{ option }}
+                </button>
+              }
+            </div>
+          }
+        }
+
+        @if (quizFinished()) {
+          <div class="quiz-result">
+            <span class="result-icon">🏆</span>
+            <h3>Quiz finished</h3>
+            <p>Your score is <strong>{{ score() }} / {{ questions.length }}</strong>.</p>
+            <p>Best score: <strong>{{ bestScore() }} / {{ questions.length }}</strong></p>
+            <button class="btn btn-primary" type="button" (click)="restartQuiz()">
+              Try again
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab() === 'faq') {
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Questions and answers</span>
+            <h2>Frequently asked questions</h2>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          @for (faq of faqs; track faq.question; let i = $index) {
+            <article class="faq-item" [class.open]="openFaqIndex() === i">
+              <button type="button" (click)="toggleFaq(i)">
+                <span>{{ faq.question }}</span>
+                <strong>{{ openFaqIndex() === i ? '−' : '+' }}</strong>
+              </button>
+
+              @if (openFaqIndex() === i) {
+                <p>{{ faq.answer }}</p>
+              }
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </main>
+
+  <footer class="site-footer">
+    <strong>English Learning Hub</strong>
+    <span>Created by Marjan Ahmadi, English tutor and frontend developer.</span>
+    <a href="mailto:marjanahmdi4@gmail.com">marjanahmdi4@gmail.com</a>
+  </footer>
+
+  @if (selectedLesson(); as lesson) {
+    <div class="modal-backdrop" (click)="closeLesson()">
+      <article class="lesson-modal" (click)="$event.stopPropagation()">
+        <button class="close-button" type="button" (click)="closeLesson()" aria-label="Close lesson">
+          ×
+        </button>
+
+        <span class="level-badge">{{ lesson.level }} · {{ lesson.skill }}</span>
+        <h2>{{ lesson.title }}</h2>
+        <p class="duration">{{ lesson.duration }}</p>
+        <p>{{ lesson.description }}</p>
+
+        <h3>Key vocabulary</h3>
+        <div class="vocabulary-list">
+          @for (item of lesson.vocabulary; track item.word) {
+            <div class="vocabulary-item">
+              <div>
+                <strong>{{ item.word }}</strong>
+                <span>{{ item.meaning }}</span>
+              </div>
+              <button type="button" (click)="speak(item.word)" aria-label="Listen to word">
+                🔊
+              </button>
+            </div>
+          }
+        </div>
+
+        <button class="btn btn-primary full" type="button" (click)="toggleCompleted(lesson.id)">
+          {{ isCompleted(lesson.id) ? '✓ Lesson completed' : 'Mark lesson complete' }}
+        </button>
+      </article>
+    </div>
+  }
+</div>

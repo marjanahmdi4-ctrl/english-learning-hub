@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <!-- Font Awesome for Edit, Delete, and Plus icons -->
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="todo-app">
+      <h1>To-Do App</h1>
+      
+      <!-- Progress Bar Section -->
+      <div class="stat-container">
+        <div class="details">
+          <h3>Keep it Up!</h3>
+          <div id="progressbar">
+            <div id="progress"></div>
+          </div>
+        </div>
+        <div class="stats-number">
+          <p id="numbers">0 / 0</p>
+        </div>
+      </div>
+
+      <!-- Input Form -->
+      <form class="input-area" id="todo-form">
+        <input type="text" id="task-input" placeholder="Add a new task...">
+        <button type="submit" id="add-task-btn"><i class="fa-solid fa-plus"></i></button>
+      </form>
+
+      <!-- Task List -->
+      <div class="todos-container">
+        <ul id="task-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
