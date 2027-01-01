@@ -1,0 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  # Angular writes the browser build to dist/<project name>/browser.
+  # Keep this in sync with the project name in angular.json.
+  publish = "dist/socialnerd/browser"
